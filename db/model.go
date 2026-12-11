@@ -84,7 +84,7 @@ type ClientScope struct {
 }
 
 type OidcClient struct {
-	Name 		 string `gorm:"primary_key;unique;not null"`
+	Name         string `gorm:"primary_key;unique;not null"`
 	ClientID     string `gorm:"not null"`
 	ClientSecret string `gorm:"not null"`
 	RedirectURI  string `gorm:"not null"`

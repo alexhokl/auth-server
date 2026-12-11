@@ -107,4 +107,3 @@ type AuthenticatorAssertionResponse struct {
 	Signature         URLEncodedBase64 `json:"signature"`
 	UserHandle        URLEncodedBase64 `json:"userHandle,omitempty"`
 }
-

@@ -40,4 +40,3 @@ func (s *Store) Create(ctx context.Context, client oauth2.ClientInfo) error {
 
 	return db.CreateClient(s.dbConn, oauthClient)
 }
-

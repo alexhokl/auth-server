@@ -811,4 +811,3 @@ func generateOneTimePassword(lengthRandomBytes int) (string, error) {
 	}
 	return base64.URLEncoding.EncodeToString(buf), nil
 }
-

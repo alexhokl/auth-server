@@ -201,10 +201,10 @@ func GetCredentialDescriptors(db *gorm.DB, email string) ([]protocol.CredentialD
 	var credentialDescriptors []protocol.CredentialDescriptor
 	for _, credential := range credentials {
 		credentialDescriptors = append(credentialDescriptors, protocol.CredentialDescriptor{
-			Type:         protocol.PublicKeyCredentialType,
-			CredentialID: credential.ID,
+			Type:            protocol.PublicKeyCredentialType,
+			CredentialID:    credential.ID,
 			AttestationType: credential.AttestationType,
-			Transport:   credential.Transport,
+			Transport:       credential.Transport,
 		})
 	}
 	return credentialDescriptors, nil
