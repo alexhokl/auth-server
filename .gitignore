@@ -23,3 +23,6 @@ cookies.txt
 import_users.json
 
 node_modules/
+
+# test and benchmark output (task coverage-html, task bench-profile)
+coverage.html
