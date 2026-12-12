@@ -33,7 +33,7 @@ const googleIssuer = "https://accounts.google.com"
 
 const appleIssuer = "https://appleid.apple.com"
 
-var appleEndpoint = oauth2.Endpoint{
+var appleEndpoint = oauth2.Endpoint{ // #nosec G101 -- public OAuth endpoint URLs of Apple, not credentials
 	AuthURL:   "https://appleid.apple.com/auth/authorize",
 	TokenURL:  "https://appleid.apple.com/auth/token",
 	AuthStyle: oauth2.AuthStyleInParams,
