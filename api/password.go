@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/alexhokl/auth-server/db"
+	"github.com/alexhokl/helper/inthelper"
 	"golang.org/x/crypto/argon2"
 	"gorm.io/gorm"
 )
@@ -86,7 +87,12 @@ func verifyArgon2id(encoded string, password string) (bool, bool, error) {
 		return false, false, errUnsupportedPasswordHash
 	}
 
-	computed := argon2.IDKey([]byte(password), salt, time, memory, threads, uint32(len(key)))
+	keyLength, err := inthelper.ToUint32(len(key))
+	if err != nil {
+		return false, false, errUnsupportedPasswordHash
+	}
+
+	computed := argon2.IDKey([]byte(password), salt, time, memory, threads, keyLength)
 	if subtle.ConstantTimeCompare(key, computed) != 1 {
 		return false, false, nil
 	}
