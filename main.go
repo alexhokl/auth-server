@@ -203,8 +203,9 @@ func main() {
 	}
 
 	httpServer := &http.Server{
-		Addr:    fmt.Sprintf(":%d", viper.GetInt("port")),
-		Handler: router,
+		Addr:              fmt.Sprintf(":%d", viper.GetInt("port")),
+		Handler:           router,
+		ReadHeaderTimeout: 10 * time.Second,
 	}
 
 	go func() {
