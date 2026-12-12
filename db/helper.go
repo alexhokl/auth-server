@@ -12,22 +12,37 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-func Migrate(db *gorm.DB) {
-	db.AutoMigrate(&User{})
-	db.AutoMigrate(&Client{})
-	db.AutoMigrate(&UserCredential{})
-	db.AutoMigrate(&UserRole{})
-	db.AutoMigrate(&UserConfirmation{})
-	db.AutoMigrate(&Role{})
-	if err := db.AutoMigrate(&Scope{}); err == nil && db.Migrator().HasTable(&Scope{}) {
-		if err := db.First(&Scope{}).Error; errors.Is(err, gorm.ErrRecordNotFound) {
-			db.Create(&Scope{Name: "openid"})
-			db.Create(&Scope{Name: "profile"})
-			db.Create(&Scope{Name: "email"})
+// Migrate creates or updates the database tables and seeds the default
+// scopes when the scope table is empty.
+func Migrate(db *gorm.DB) error {
+	models := []interface{}{
+		&User{},
+		&Client{},
+		&UserCredential{},
+		&UserRole{},
+		&UserConfirmation{},
+		&Role{},
+		&Scope{},
+		&ClientScope{},
+		&OidcClient{},
+	}
+	for _, m := range models {
+		if err := db.AutoMigrate(m); err != nil {
+			return fmt.Errorf("unable to migrate %T: %w", m, err)
 		}
 	}
-	db.AutoMigrate(&ClientScope{})
-	db.AutoMigrate(&OidcClient{})
+
+	err := db.First(&Scope{}).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		for _, name := range []string{"openid", "profile", "email"} {
+			if err := db.Create(&Scope{Name: name}).Error; err != nil {
+				return fmt.Errorf("unable to create scope %s: %w", name, err)
+			}
+		}
+	} else if err != nil {
+		return fmt.Errorf("unable to check scopes: %w", err)
+	}
+	return nil
 }
 
 func ListUsers(db *gorm.DB) ([]User, error) {

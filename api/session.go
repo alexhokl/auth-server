@@ -195,7 +195,9 @@ func getWebAuthnSession(c *gin.Context) (*webauthn.SessionData, error) {
 		return nil, fmt.Errorf("webauthn session is not a string")
 	}
 	var session webauthn.SessionData
-	jsonhelper.ParseJSONString(sessionValueString, &session)
+	if err := jsonhelper.ParseJSONString(sessionValueString, &session); err != nil {
+		return nil, fmt.Errorf("unable to parse webauthn session: %w", err)
+	}
 	return &session, nil
 }
 
@@ -230,7 +232,9 @@ func getOIDCSession(c *gin.Context) (*oidcSession, error) {
 		return nil, fmt.Errorf("session [%s] is not a string", sessionOIDCKey)
 	}
 	var session oidcSession
-	jsonhelper.ParseJSONString(sessionValueString, &session)
+	if err := jsonhelper.ParseJSONString(sessionValueString, &session); err != nil {
+		return nil, fmt.Errorf("unable to parse session [%s]: %w", sessionOIDCKey, err)
+	}
 	return &session, nil
 }
 

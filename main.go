@@ -66,7 +66,13 @@ func main() {
 		os.Exit(1)
 	}
 	slog.Info("Database connection established")
-	db.Migrate(dbConn)
+	if err := db.Migrate(dbConn); err != nil {
+		slog.Error(
+			"Unable to migrate database",
+			slog.String("error", err.Error()),
+		)
+		os.Exit(1)
+	}
 	slog.Info("Database migration completed")
 
 	ok, err := db.HasUsers(dbConn)

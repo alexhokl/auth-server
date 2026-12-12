@@ -75,7 +75,15 @@ func CreateClient(c *gin.Context) {
 		return
 	}
 
-	clientStore.Create(context.TODO(), client)
+	if err := clientStore.Create(context.TODO(), client); err != nil {
+		slog.Error(
+			"Error in creating client",
+			slog.String("client_id", client.GetID()),
+			slog.String("error", err.Error()),
+		)
+		c.AbortWithStatus(http.StatusInternalServerError)
+		return
+	}
 }
 
 // UpdateClient patches a client
