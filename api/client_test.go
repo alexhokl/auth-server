@@ -1,7 +1,6 @@
 package api
 
 import (
-	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -156,7 +155,7 @@ func TestCreateClient_ClientAlreadyExists_ReturnsBadRequest(t *testing.T) {
 
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 	var response map[string]string
-	json.Unmarshal(w.Body.Bytes(), &response)
+	assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &response))
 	assert.Equal(t, "Client already exists", response["error"])
 }
 
@@ -545,7 +544,7 @@ func TestCreateClientScope_ScopeNotExists_ReturnsConflict(t *testing.T) {
 	assert.Equal(t, http.StatusConflict, w.Code)
 
 	var response map[string]string
-	json.Unmarshal(w.Body.Bytes(), &response)
+	assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &response))
 	assert.Equal(t, "Scope does not exist", response["error"])
 }
 
@@ -652,10 +651,4 @@ func TestClientResponse_JSONSerialization(t *testing.T) {
 	assert.Equal(t, response.ClientID, decoded.ClientID)
 	assert.Equal(t, response.RedirectUri, decoded.RedirectUri)
 	assert.Equal(t, response.UserEmail, decoded.UserEmail)
-}
-
-// Helper function to create JSON request body
-func createJSONBody(data interface{}) *bytes.Buffer {
-	body, _ := json.Marshal(data)
-	return bytes.NewBuffer(body)
 }

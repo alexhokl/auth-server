@@ -574,7 +574,7 @@ const userTestPassword = "P@ssw0rd"
 // collection and session updates, which is reported by the race detector.
 var userTestPasswordHash = hashTestPassword(userTestPassword)
 
-var userErrDatabase = errors.New("database failure")
+var errUserDatabase = errors.New("database failure")
 
 // userGetTestRouter returns a test router with mail settings in the context.
 func userGetTestRouter() (*gin.Engine, sqlmock.Sqlmock) {
@@ -731,7 +731,7 @@ func TestSignUp_CreateUserError_ReturnsInternalServerError(t *testing.T) {
 	mailServer := useTestMailServer(t, http.StatusOK)
 	router, mock := userGetTestRouter()
 	router.POST("/signup", SignUp)
-	userExpectCreateUser(mock, userTestEmail, userErrDatabase)
+	userExpectCreateUser(mock, userTestEmail, errUserDatabase)
 
 	w := userServe(router, userSignUpRequest())
 
@@ -745,7 +745,7 @@ func TestSignUp_CreateConfirmationError_ReturnsInternalServerError(t *testing.T)
 	router, mock := userGetTestRouter()
 	router.POST("/signup", SignUp)
 	userExpectCreateUser(mock, userTestEmail, nil)
-	userExpectCreateConfirmation(mock, userTestEmail, db.ConfirmationPurposeSignUp, userErrDatabase)
+	userExpectCreateConfirmation(mock, userTestEmail, db.ConfirmationPurposeSignUp, errUserDatabase)
 
 	w := userServe(router, userSignUpRequest())
 
@@ -899,7 +899,7 @@ func TestSignInPasswordChallenge_NoDatabaseConnection_ReturnsInternalServerError
 func TestSignInPasswordChallenge_UserQueryError_ReturnsUnauthorized(t *testing.T) {
 	router, mock := userGetTestRouter()
 	router.POST("/signin/challenge", SignInPasswordChallenge)
-	userExpectGetUserError(mock, userTestEmail, userErrDatabase)
+	userExpectGetUserError(mock, userTestEmail, errUserDatabase)
 
 	w := serveInSession(t, router, map[string]interface{}{sessionEmailKey: userTestEmail},
 		userSignInChallengeRequest("/signin/challenge", userTestPassword))
@@ -969,7 +969,7 @@ func TestSignInPasswordChallenge_RehashFailure_StillSignsIn(t *testing.T) {
 	lowerArgon2idCost()
 	assert.NoError(t, err)
 	userExpectGetUser(mock, userTestEmail, outdatedHash, true)
-	userExpectChangePassword(mock, userTestEmail, userErrDatabase)
+	userExpectChangePassword(mock, userTestEmail, errUserDatabase)
 
 	w := serveInSession(t, router, map[string]interface{}{sessionEmailKey: userTestEmail},
 		userSignInChallengeRequest("/signin/challenge", userTestPassword))
@@ -1077,7 +1077,7 @@ func TestChangePassword_NoDatabaseConnection_ReturnsInternalServerError(t *testi
 func TestChangePassword_UserQueryError_ReturnsInternalServerError(t *testing.T) {
 	router, mock := userGetTestRouter()
 	router.POST("/changepassword", ChangePassword)
-	userExpectGetUserError(mock, userTestEmail, userErrDatabase)
+	userExpectGetUserError(mock, userTestEmail, errUserDatabase)
 
 	w := serveInSession(t, router, authenticatedSession(userTestEmail), userChangePasswordRequest(userTestPassword))
 
@@ -1114,7 +1114,7 @@ func TestChangePassword_UpdateError_ReturnsInternalServerError(t *testing.T) {
 	router, mock := userGetTestRouter()
 	router.POST("/changepassword", ChangePassword)
 	userExpectGetUser(mock, userTestEmail, userTestPasswordHash, true)
-	userExpectChangePassword(mock, userTestEmail, userErrDatabase)
+	userExpectChangePassword(mock, userTestEmail, errUserDatabase)
 
 	w := serveInSession(t, router, authenticatedSession(userTestEmail), userChangePasswordRequest(userTestPassword))
 
@@ -1196,7 +1196,7 @@ func TestResetPassword_UnknownUser_ReturnsOK(t *testing.T) {
 func TestResetPassword_UserQueryError_ReturnsInternalServerError(t *testing.T) {
 	router, mock := userGetTestRouter()
 	router.POST("/resetpassword", ResetPassword)
-	userExpectGetUserError(mock, userTestEmail, userErrDatabase)
+	userExpectGetUserError(mock, userTestEmail, errUserDatabase)
 
 	w := userServe(router, userResetPasswordRequest())
 
@@ -1209,7 +1209,7 @@ func TestResetPassword_CreateConfirmationError_ReturnsInternalServerError(t *tes
 	router, mock := userGetTestRouter()
 	router.POST("/resetpassword", ResetPassword)
 	userExpectGetUser(mock, userTestEmail, userTestPasswordHash, true)
-	userExpectCreateConfirmation(mock, userTestEmail, db.ConfirmationPurposeResetPassword, userErrDatabase)
+	userExpectCreateConfirmation(mock, userTestEmail, db.ConfirmationPurposeResetPassword, errUserDatabase)
 
 	w := userServe(router, userResetPasswordRequest())
 
@@ -1265,7 +1265,7 @@ func TestConfirm_NoDatabaseConnection_ReturnsInternalServerError(t *testing.T) {
 func TestConfirm_QueryError_ReturnsInternalServerError(t *testing.T) {
 	router, mock := userGetTestRouter()
 	router.GET("/confirm/:otp", Confirm)
-	userExpectGetConfirmationError(mock, "some-otp", db.ConfirmationPurposeSignUp, userErrDatabase)
+	userExpectGetConfirmationError(mock, "some-otp", db.ConfirmationPurposeSignUp, errUserDatabase)
 
 	req, _ := http.NewRequest(http.MethodGet, "/confirm/some-otp", nil)
 	w := userServe(router, req)
@@ -1279,7 +1279,7 @@ func TestConfirm_ConfirmUserError_ReturnsInternalServerError(t *testing.T) {
 	router.GET("/confirm/:otp", Confirm)
 	userExpectGetConfirmation(mock, "some-otp", db.ConfirmationPurposeSignUp, time.Now().Add(time.Hour).Unix())
 	mock.ExpectBegin()
-	userExpectUseConfirmation(mock, "some-otp", db.ConfirmationPurposeSignUp, 0, userErrDatabase)
+	userExpectUseConfirmation(mock, "some-otp", db.ConfirmationPurposeSignUp, 0, errUserDatabase)
 	mock.ExpectRollback()
 
 	req, _ := http.NewRequest(http.MethodGet, "/confirm/some-otp", nil)
@@ -1304,7 +1304,7 @@ func TestConfirmResetPassword_NoDatabaseConnection_ReturnsInternalServerError(t 
 func TestConfirmResetPassword_QueryError_ReturnsInternalServerError(t *testing.T) {
 	router, mock := userGetTestRouter()
 	router.GET("/confirmresetpassword/:otp", ConfirmResetPassword)
-	userExpectGetConfirmationError(mock, "some-otp", db.ConfirmationPurposeResetPassword, userErrDatabase)
+	userExpectGetConfirmationError(mock, "some-otp", db.ConfirmationPurposeResetPassword, errUserDatabase)
 
 	req, _ := http.NewRequest(http.MethodGet, "/confirmresetpassword/some-otp", nil)
 	w := userServe(router, req)
@@ -1348,7 +1348,7 @@ func TestNewPassword_NoDatabaseConnection_ReturnsInternalServerError(t *testing.
 func TestNewPassword_QueryError_ReturnsInternalServerError(t *testing.T) {
 	router, mock := userGetTestRouter()
 	router.POST("/newpassword", NewPassword)
-	userExpectGetConfirmationError(mock, "some-otp", db.ConfirmationPurposeResetPassword, userErrDatabase)
+	userExpectGetConfirmationError(mock, "some-otp", db.ConfirmationPurposeResetPassword, errUserDatabase)
 
 	w := userServe(router, userNewPasswordRequest())
 
@@ -1361,7 +1361,7 @@ func TestNewPassword_ResetPasswordError_ReturnsInternalServerError(t *testing.T)
 	router, mock := userGetTestRouter()
 	router.POST("/newpassword", NewPassword)
 	userExpectGetConfirmation(mock, "some-otp", db.ConfirmationPurposeResetPassword, time.Now().Add(time.Hour).Unix())
-	userExpectResetPassword(mock, "some-otp", userTestEmail, userErrDatabase)
+	userExpectResetPassword(mock, "some-otp", userTestEmail, errUserDatabase)
 
 	w := userServe(router, userNewPasswordRequest())
 
@@ -1560,7 +1560,7 @@ func TestSignInUI_OIDCEnabledListError_ReturnsOK(t *testing.T) {
 	userSetSignInTemplate(router)
 	router.GET("/signin", WithOIDC(true), SignInUI)
 	mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "oidc_clients"`)).
-		WillReturnError(userErrDatabase)
+		WillReturnError(errUserDatabase)
 
 	req, _ := http.NewRequest(http.MethodGet, "/signin", nil)
 	w := userServe(router, req)
@@ -1627,7 +1627,7 @@ func TestListUsers_QueryError_ReturnsInternalServerError(t *testing.T) {
 	router, mock := userGetTestRouter()
 	router.GET("/users", ListUsers)
 	mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "users"`)).
-		WillReturnError(userErrDatabase)
+		WillReturnError(errUserDatabase)
 
 	req, _ := http.NewRequest(http.MethodGet, "/users", nil)
 	w := userServe(router, req)
@@ -1678,7 +1678,7 @@ func TestGetUser_NotFound_ReturnsNotFound(t *testing.T) {
 func TestGetUser_QueryError_ReturnsInternalServerError(t *testing.T) {
 	router, mock := userGetTestRouter()
 	router.GET("/users/:email", GetUser)
-	userExpectGetUserError(mock, "alex@test.com", userErrDatabase)
+	userExpectGetUserError(mock, "alex@test.com", errUserDatabase)
 
 	req, _ := http.NewRequest(http.MethodGet, "/users/alex@test.com", nil)
 	w := userServe(router, req)
@@ -1782,7 +1782,7 @@ func TestUpdateUser_UpdateError_ReturnsInternalServerError(t *testing.T) {
 	userExpectGetUser(mock, "alex@test.com", []byte("hash"), true)
 	mock.ExpectBegin()
 	mock.ExpectExec(regexp.QuoteMeta(`UPDATE "users" SET "display_name"=$1 WHERE email = $2`)).
-		WillReturnError(userErrDatabase)
+		WillReturnError(errUserDatabase)
 	mock.ExpectRollback()
 
 	req := userJSONRequest(http.MethodPatch, "/users/alex@test.com", `{"display_name": "Alexander"}`)
@@ -1867,7 +1867,7 @@ func TestDeleteUser_ClientQueryError_ReturnsInternalServerError(t *testing.T) {
 	router.DELETE("/users/:email", DeleteUser)
 	userExpectGetUser(mock, "alex@test.com", []byte("hash"), true)
 	mock.ExpectQuery(regexp.QuoteMeta(`SELECT count(*) FROM "clients"`)).
-		WillReturnError(userErrDatabase)
+		WillReturnError(errUserDatabase)
 
 	req, _ := http.NewRequest(http.MethodDelete, "/users/alex@test.com", nil)
 	w := userServe(router, req)
@@ -1883,7 +1883,7 @@ func TestDeleteUser_DeleteError_ReturnsInternalServerError(t *testing.T) {
 	userExpectHasClients(mock, "alex@test.com", 0)
 	mock.ExpectBegin()
 	mock.ExpectExec(regexp.QuoteMeta(`DELETE FROM "user_credentials"`)).
-		WillReturnError(userErrDatabase)
+		WillReturnError(errUserDatabase)
 	mock.ExpectRollback()
 
 	req, _ := http.NewRequest(http.MethodDelete, "/users/alex@test.com", nil)
@@ -1971,7 +1971,7 @@ func TestAddUserRole_InsertError_ReturnsInternalServerError(t *testing.T) {
 	mock.ExpectBegin()
 	userExpectFindRole(mock, "admin", true)
 	mock.ExpectExec(regexp.QuoteMeta(`INSERT INTO "user_roles"`)).
-		WillReturnError(userErrDatabase)
+		WillReturnError(errUserDatabase)
 	mock.ExpectRollback()
 
 	req := userJSONRequest(http.MethodPost, "/users/alex@test.com/roles", `{"name": "admin"}`)
@@ -2029,7 +2029,7 @@ func TestRemoveUserRole_DeleteError_ReturnsInternalServerError(t *testing.T) {
 	router.DELETE("/users/:email/roles/:role", RemoveUserRole)
 	mock.ExpectBegin()
 	mock.ExpectExec(regexp.QuoteMeta(`DELETE FROM "user_roles"`)).
-		WillReturnError(userErrDatabase)
+		WillReturnError(errUserDatabase)
 	mock.ExpectRollback()
 
 	req, _ := http.NewRequest(http.MethodDelete, "/users/alex@test.com/roles/admin", nil)

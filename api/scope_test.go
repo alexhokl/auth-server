@@ -85,7 +85,7 @@ func TestCreateScope_ScopeAlreadyExists_ReturnsConflict(t *testing.T) {
 	assert.Equal(t, http.StatusConflict, w.Code)
 
 	var response map[string]string
-	json.Unmarshal(w.Body.Bytes(), &response)
+	assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &response))
 	assert.Equal(t, "Scope already exists", response["error"])
 }
 
@@ -164,7 +164,7 @@ func TestDeleteScope_ScopeInUse_ReturnsConflict(t *testing.T) {
 	assert.Equal(t, http.StatusConflict, w.Code)
 
 	var response map[string]string
-	json.Unmarshal(w.Body.Bytes(), &response)
+	assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &response))
 	assert.Equal(t, "Scope is in use", response["error"])
 }
 

@@ -22,11 +22,10 @@ import (
 
 // Mock client implementation for testing
 type mockClient struct {
-	id          string
-	secret      string
-	domain      string
-	isPublic    bool
-	redirectURI string
+	id       string
+	secret   string
+	domain   string
+	isPublic bool
 }
 
 func (c *mockClient) GetID() string     { return c.id }

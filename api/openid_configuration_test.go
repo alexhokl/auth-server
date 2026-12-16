@@ -113,7 +113,7 @@ func TestGetOpenIDConfiguration_WithoutDatabaseConnection(t *testing.T) {
 func TestWithDatabaseConnection_MiddlewareConnectsAndInjects(t *testing.T) {
 	mockDB, _, err := sqlmock.New()
 	assert.NoError(t, err)
-	defer mockDB.Close()
+	defer func() { _ = mockDB.Close() }()
 
 	dialector := database.GetDatabaseDialectorFromConnection(mockDB)
 

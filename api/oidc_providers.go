@@ -262,7 +262,7 @@ func getGitHubEmail(ctx context.Context, _ *db.OidcClient, config *oauth2.Config
 	if err != nil {
 		return "", fmt.Errorf("unable to get emails from GitHub: %w", err)
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("unable to get emails from GitHub: status %d", res.StatusCode)
 	}

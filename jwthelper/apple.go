@@ -29,7 +29,7 @@ func ParseApplePrivateKey(pemKey []byte) (*ecdsa.PrivateKey, error) {
 	}
 	ecdsaKey, ok := key.(*ecdsa.PrivateKey)
 	if !ok {
-		return nil, fmt.Errorf("Apple private key is not an ECDSA key")
+		return nil, fmt.Errorf("private key of Apple is not an ECDSA key")
 	}
 	return ecdsaKey, nil
 }

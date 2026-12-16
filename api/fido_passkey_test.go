@@ -52,18 +52,17 @@ func newFidoTestAuthenticator(t *testing.T) *fidoTestAuthenticator {
 func (a *fidoTestAuthenticator) publicKey(t *testing.T) []byte {
 	t.Helper()
 
-	x := make([]byte, 32)
-	y := make([]byte, 32)
-	a.key.PublicKey.X.FillBytes(x)
-	a.key.PublicKey.Y.FillBytes(y)
+	// The uncompressed point: 0x04, then 32 bytes each of X and Y.
+	point, err := a.key.PublicKey.Bytes()
+	assert.NoError(t, err)
 	publicKey, err := webauthncbor.Marshal(webauthncose.EC2PublicKeyData{
 		PublicKeyData: webauthncose.PublicKeyData{
 			KeyType:   int64(webauthncose.EllipticKey),
 			Algorithm: int64(webauthncose.AlgES256),
 		},
 		Curve:  int64(webauthncose.P256),
-		XCoord: x,
-		YCoord: y,
+		XCoord: point[1:33],
+		YCoord: point[33:],
 	})
 	assert.NoError(t, err)
 	return publicKey

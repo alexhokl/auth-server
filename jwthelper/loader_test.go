@@ -48,9 +48,7 @@ func TestLoadEcdsaPrivateKey_LoadsKey(t *testing.T) {
 
 	assert.NoError(t, err)
 	assert.NotNil(t, key)
-	assert.Equal(t, 0, expected.D.Cmp(key.D))
-	assert.Equal(t, 0, expected.X.Cmp(key.X))
-	assert.Equal(t, 0, expected.Y.Cmp(key.Y))
+	assert.True(t, expected.Equal(key))
 	assert.Equal(t, elliptic.P256(), key.Curve)
 }
 
